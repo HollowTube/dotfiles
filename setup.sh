@@ -219,6 +219,28 @@ else
   ok "Enabled Claude Code status line"
 fi
 
+# --- herdr (terminal workspace manager) ---
+# config.toml drives the theme, keybindings and the tmux-style status area at
+# the right of the tab row. status.sh feeds that area CPU%, RAM% and disk -- herdr strips
+# ANSI from `command` output, so the colour comes from emoji, not escapes.
+HERDR_DIR="$HOME/.config/herdr"
+mkdir -p "$HERDR_DIR"
+for f in config.toml status.sh; do
+  if [ -e "$HERDR_DIR/$f" ] && [ ! -L "$HERDR_DIR/$f" ]; then
+    skip "~/.config/herdr/$f exists and is a real file — leaving it. Reference: $DOTFILES_DIR/herdr/$f"
+  else
+    ln -sf "$DOTFILES_DIR/herdr/$f" "$HERDR_DIR/$f"
+    ok "Linked ~/.config/herdr/$f"
+  fi
+done
+# A running server keeps its old config until told otherwise.
+if command -v herdr &>/dev/null && herdr status 2>/dev/null | grep -q 'status: running'; then
+  herdr server reload-config &>/dev/null && ok "Reloaded the running herdr server" \
+    || warn "herdr server reload-config failed — restart herdr to pick up the config"
+else
+  skip "herdr server not running — config applies on next launch"
+fi
+
 # --- Inline images: Mermaid diagrams in the terminal (kitty graphics) ---
 # mmdview renders a .mmd and prints it with the kitty graphics protocol, which
 # herdr passes through to WezTerm (the iTerm2 protocol it does not).
