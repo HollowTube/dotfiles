@@ -1,0 +1,23 @@
+onboarding = false
+
+[theme]
+name = "nord"
+auto_switch = false
+
+[ui]
+# tmux-style status area at the right edge of the tab row.
+# `command` entries run on the herdr SERVER via /bin/sh -lc; herdr renders the
+# last line of stdout with ANSI stripped, and clears the entry on
+# failure/empty/timeout. Runs never overlap.
+tab_bar_right_separator = " · "
+tab_bar_right = [
+  { type = "zoom" },
+  { type = "command", command = "$HOME/.config/herdr/status.sh", interval_seconds = 5, timeout_seconds = 2 },
+  { type = "datetime", format = "%H:%M" },
+]
+
+[experimental]
+# Replay pane scrollback when a saved layout is restored.
+# Off by default upstream because saved history can contain secrets
+# (written to session-history.json).
+pane_history = true
